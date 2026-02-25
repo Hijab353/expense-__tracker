@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Pakistani Rupee</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .balance {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .balance h2 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .balance-amount {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .income-expense {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .income-box, .expense-box {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .income-box {
+            background: #e8f5e9;
+            border: 1px solid #2ecc71;
+        }
+
+        .expense-box {
+            background: #ffebee;
+            border: 1px solid #e74c3c;
+        }
+
+        .income-box h3, .expense-box h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .income-box .amount {
+            color: #2ecc71;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .expense-box .amount {
+            color: #e74c3c;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .add-transaction {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .add-transaction h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2ecc71;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .transactions {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .transactions h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .transaction-list {
+            list-style: none;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .transaction-item:hover {
+            transform: translateX(5px);
+        }
+
+        .transaction-item.income {
+            border-left-color: #2ecc71;
+        }
+
+        .transaction-item.expense {
+            border-left-color: #e74c3c;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-category {
+            font-size: 0.8em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .transaction-description {
+            font-weight: 600;
+            color: #333;
+            margin: 3px 0;
+        }
+
+        .transaction-date {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+
+        .income .transaction-amount {
+            color: #2ecc71;
+        }
+
+        .expense .transaction-amount {
+            color: #e74c3c;
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .pakistan-flag {
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .income-expense {
+                grid-template-columns: 1fr;
+            }
+            
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .transaction-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 <span class="pakistan-flag">🇵🇰</span> Expense Tracker</h1>
+        
+        <div class="balance">
+            <h2>Current Balance</h2>
+            <div class="balance-amount" id="balance">₨ 0.00</div>
+        </div>
+
+        <div class="income-expense">
+            <div class="income-box">
+                <h3>Total Income</h3>
+                <div class="amount" id="total-income">₨ 0.00</div>
+            </div>
+            <div class="expense-box">
+                <h3>Total Expense</h3>
+                <div class="amount" id="total-expense">₨ 0.00</div>
+            </div>
+        </div>
+
+        <div class="add-transaction">
+            <h3>Add New Transaction</h3>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" placeholder="Enter description..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Amount (₨)</label>
+                    <input type="number" id="amount" placeholder="Enter amount in rupees..." min="0.01" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Bills & Utilities">Bills & Utilities</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Education">Education</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Business">Business</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Type</label>
+                    <select id="type" required>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">Add Transaction</button>
+            </form>
+        </div>
+
+        <div class="transactions">
+            <h3>Transaction History</h3>
+            
+            <div class="filter-section">
+                <select class="filter-select" id="filter-type">
+                    <option value="all">All Transactions</option>
+                    <option value="income">Income Only</option>
+                    <option value="expense">Expense Only</option>
+                </select>
+                
+                <select class="filter-select" id="filter-category">
+                    <option value="all">All Categories</option>
+                    <option value="Food & Dining">Food & Dining</option>
+                    <option value="Transportation">Transportation</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Bills & Utilities">Bills & Utilities</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Education">Education</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Business">Business</option>
+                    <option value="Investment">Investment</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <ul class="transaction-list" id="transaction-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // Initialize transactions array from localStorage
+        let transactions = JSON.parse(localStorage.getItem('pk_transactions')) || [];
+
+        // DOM Elements
+        const balanceEl = document.getElementById('balance');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpenseEl = document.getElementById('total-expense');
+        const transactionListEl = document.getElementById('transaction-list');
+        const form = document.getElementById('transaction-form');
+        const filterTypeEl = document.getElementById('filter-type');
+        const filterCategoryEl = document.getElementById('filter-category');
+
+        // Format currency in Pakistani Rupees
+        function formatCurrency(amount) {
+            return '₨ ' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const balance = income - expense;
+
+            return { income, expense, balance };
+        }
+
+        // Update UI with totals
+        function updateTotals() {
+            const { income, expense, balance } = calculateTotals();
+            
+            totalIncomeEl.textContent = formatCurrency(income);
+            totalExpenseEl.textContent = formatCurrency(expense);
+            balanceEl.textContent = formatCurrency(balance);
+        }
+
+        // Add new transaction
+        function addTransaction(e) {
+            e.preventDefault();
+
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+
+            if (description && amount && category && type) {
+                const transaction = {
+                    id: Date.now(),
+                    description,
+                    amount,
+                    category,
+                    type,
+                    date: new Date().toLocaleDateString('en-PK', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })
+                };
+
+                transactions.push(transaction);
+                localStorage.setItem('pk_transactions', JSON.stringify(transactions));
+                
+                // Reset form
+                form.reset();
+                
+                // Update UI
+                displayTransactions();
+                updateTotals();
+
+                // Show success message (optional)
+                alert('Transaction added successfully!');
+            }
+        }
+
+        // Delete transaction
+        function deleteTransaction(id) {
+            if (confirm('Are you sure you want to delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('pk_transactions', JSON.stringify(transactions));
+                displayTransactions();
+                updateTotals();
+            }
+        }
+
+        // Filter transactions
+        function filterTransactions() {
+            const typeFilter = filterTypeEl.value;
+            const categoryFilter = filterCategoryEl.value;
+
+            return transactions.filter(t => {
+                const typeMatch = typeFilter === 'all' || t.type === typeFilter;
+                const categoryMatch = categoryFilter === 'all' || t.category === categoryFilter;
+                return typeMatch && categoryMatch;
+            });
+        }
+
+        // Display transactions
+        function displayTransactions() {
+            const filteredTransactions = filterTransactions();
+            
+            if (filteredTransactions.length === 0) {
+                transactionListEl.innerHTML = `
+                    <div class="empty-state">
+                        <p>No transactions found</p>
+                        <small>Add your first transaction above!</small>
+                    </div>
+                `;
+                return;
+            }
+
+            transactionListEl.innerHTML = filteredTransactions
+                .sort((a, b) => b.id - a.id) // Show newest first
+                .map(transaction => `
+                    <li class="transaction-item ${transaction.type}">
+                        <div class="transaction-info">
+                            <div class="transaction-category">${transaction.category}</div>
+                            <div class="transaction-description">${transaction.description}</div>
+                            <div class="transaction-date">${transaction.date}</div>
+                        </div>
+                        <div class="transaction-amount">
+                            ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount)}
+                        </div>
+                        <div class="transaction-actions">
+                            <button class="btn btn-danger" onclick="deleteTransaction(${transaction.id})">
+                                Delete
+                            </button>
+                        </div>
+                    </li>
+                `)
+                .join('');
+        }
+
+        // Event listeners
+        form.addEventListener('submit', addTransaction);
+        filterTypeEl.addEventListener('change', displayTransactions);
+        filterCategoryEl.addEventListener('change', displayTransactions);
+
+        // Initial display
+        displayTransactions();
+        updateTotals();
+
+        // Make delete function globally available
+        window.deleteTransaction = deleteTransaction;
+
+        // Add keyboard shortcut for form submission (optional)
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                if (form.contains(e.target)) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+    </script>
+</body>
+</html>
